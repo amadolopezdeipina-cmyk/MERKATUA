@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hurbileko lan merkatua - Inkesta birtualaren simulazioa</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --urdina:#174ea6;
+  --urdin-iluna:#0b1f4d;
+  --horia:#f4c542;
+  --berdea:#12805c;
+  --gorria:#b42318;
+  --laranja:#d97706;
+  --gris:#f3f6fb;
+  --lerroa:#d7e1ef;
+  --testua:#1e293b;
+  --muted:#64748b;
+  --txuria:#ffffff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:var(--gris);
+  color:var(--testua);
+}
+header{
+  background:linear-gradient(135deg,var(--urdin-iluna),var(--urdina));
+  color:white;
+  padding:28px 18px 22px;
+  text-align:center;
+  border-bottom:8px solid var(--horia);
+}
+header h1{
+  margin:0;
+  font-size:34px;
+  letter-spacing:.3px;
+}
+header p{
+  max-width:1000px;
+  margin:12px auto 0;
+  line-height:1.45;
+  color:#eaf2ff;
+}
+main{
+  max-width:1280px;
+  margin:auto;
+  padding:20px;
+}
+.card{
+  background:white;
+  border:1px solid var(--lerroa);
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:18px;
+  box-shadow:0 8px 20px rgba(15,23,42,.06);
+}
+h2{
+  margin:0 0 10px;
+  color:var(--urdin-iluna);
+  font-size:22px;
+}
+h3{
+  margin:10px 0 8px;
+  font-size:16px;
+  color:#0f172a;
+}
+p{line-height:1.45}
+.small{font-size:13px;color:var(--muted)}
+.grid{display:grid;gap:16px}
+.two{grid-template-columns:1.05fr .95fr}
+.three{grid-template-columns:repeat(3,1fr)}
+.four{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.two,.three,.four{grid-template-columns:1fr}}
+.phasebar{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  margin-top:14px;
+}
+.phase{
+  background:#eaf2ff;
+  border:1px solid #bdd3ff;
+  border-radius:12px;
+  padding:10px;
+  text-align:center;
+  font-size:12px;
+  font-weight:bold;
+  color:#173b7a;
+}
+.badge{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:999px;
+  background:#eaf2ff;
+  color:#174ea6;
+  font-weight:bold;
+  font-size:12px;
+  margin:3px;
+}
+.formgrid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+@media(max-width:900px){.formgrid{grid-template-columns:1fr 1fr}}
+label{
+  display:block;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:4px;
+  color:#334155;
+}
+input,select,textarea{
+  width:100%;
+  padding:9px;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  font-size:14px;
+  background:white;
+}
+textarea{min-height:74px;resize:vertical}
+button{
+  border:0;
+  border-radius:12px;
+  padding:10px 13px;
+  color:white;
+  background:var(--urdina);
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{filter:brightness(.95)}
+button.green{background:var(--berdea)}
+button.orange{background:var(--laranja)}
+button.red{background:var(--gorria)}
+button.gray{background:#475569}
+.btnrow{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.metric{
+  border:1px solid var(--lerroa);
+  border-radius:16px;
+  background:linear-gradient(180deg,#ffffff,#f8fbff);
+  padding:14px;
+}
+.metric span{
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:bold;
+  text-transform:uppercase;
+}
+.metric strong{
+  display:block;
+  font-size:30px;
+  margin-top:4px;
+  color:var(--urdin-iluna);
+}
+.formula{
+  background:#f8fafc;
+  border-left:5px solid var(--berdea);
+  padding:10px;
+  border-radius:10px;
+  margin:7px 0;
+}
+.tablewrap{
+  overflow:auto;
+  border:1px solid var(--lerroa);
+  border-radius:14px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+th,td{
+  border-bottom:1px solid #e5e7eb;
+  padding:8px;
+  text-align:left;
+}
+th{
+  background:#eaf2ff;
+  color:#0b1f4d;
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+tbody tr:hover td{background:#f8fafc}
+canvas{max-height:320px}
+.profile{
+  border:1px solid var(--lerroa);
+  border-radius:14px;
+  background:#fbfdff;
+  padding:12px;
+  margin-bottom:10px;
+}
+.ok{color:var(--berdea);font-weight:bold}
+.mid{color:var(--laranja);font-weight:bold}
+.low{color:var(--gorria);font-weight:bold}
+.answer{
+  background:#f8fafc;
+  border:1px dashed #cbd5e1;
+  border-radius:14px;
+  padding:12px;
+}
+.notice{
+  background:#fff7d6;
+  border:1px solid #f2d16b;
+  border-radius:14px;
+  padding:12px;
+}
+footer{
+  text-align:center;
+  color:#64748b;
+  font-size:12px;
+  padding:10px 20px 30px;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hurbileko lan merkatua</h1>
+  <p>Inkesta birtualaren simulazioa: faktoreak identifikatu, inkesta diseinatu, datuak bildu, tasak kalkulatu, grafikoak interpretatu, profilak atera eta laneratzeko neurriak proposatu.</p>
+  <div class="phasebar">
+    <div class="phase">1. Faktoreak</div>
+    <div class="phase">2. Inkesta</div>
+    <div class="phase">3. Kale-inkestak</div>
+    <div class="phase">4. Tasak</div>
+    <div class="phase">5. Grafikoak</div>
+    <div class="phase">6. Koefizientea</div>
+    <div class="phase">7. Neurriak</div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Helburuak</h2>
+    <p>
+      Proiektu honen helburua da hurbileko lan-merkatuaren egoera aztertzea, ekonomiako oinarrizko kontzeptuetan oinarrituta eta ikasleek diseinatutako galdetegi baten bidez.
+      Bildutako datuak modu egituratuan antolatuko dira, eta ondoren tasak eta grafikoak erabiliz aztertuko dira, errealitatean agertzen diren joerak eta patroiak identifikatzeko.
+    </p>
+    <p>
+      Azterketa horretatik abiatuta, langabezian dauden pertsonen profilak identifikatuko dira, eta horien ezaugarriak kontuan hartuta, lan-merkatuan txertatzeko neurriak proposatuko dira.
+    </p>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>1. Faktoreen identifikazioa</h2>
+      <p>Lan-merkatuan eragina izan dezaketen aldagai nagusiak hautatzen dira. Simulazio honetan erabiliko diren faktoreak hauek dira:</p>
+      <span class="badge">adina</span>
+      <span class="badge">generoa</span>
+      <span class="badge">ikasketa maila</span>
+      <span class="badge">lanerako prestakuntza</span>
+      <span class="badge">esperientzia</span>
+      <span class="badge">mugikortasuna</span>
+      <span class="badge">ordutegi erabilgarritasuna</span>
+      <span class="badge">enplegu bilaketa aktiboa</span>
+    </div>
+
+    <div class="card">
+      <h2>2. Inkestaren diseinua</h2>
+      <p>
+        Ikasleek inkesta propioa diseinatzen dute. Eredu honek ez du ikasleen lana ordezkatzen; erreferentzia gisa erabiltzen da galdetegia osatzeko eta hobetzeko.
+      </p>
+      <div class="notice">
+        <b>Garrantzitsua:</b> datuak ez dira oso pertsonalak izan behar, kale-inkesta ikasleek egingo dutelako. Helburua egoera ekonomikoa aztertzea da, ez pertsona identifikatzea.
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Kale-inkestak: datuak sartu</h2>
+    <p class="small">Sartu pertsona baten datuak eta sakatu <b>Inkestatua gehitu</b>. <b>Garbitu</b> botoiak emaitza guztiak ezabatzen ditu. <b>Adibide datuak sartu</b> botoiak Excel/Google Sheets-eko inkesta birtualeko 20 pertsonen datu berdinak kargatzen ditu.</p>
+    <div class="formgrid">
+      <div><label>Kodea</label><input id="izena" value="P01"></div>
+      <div><label>Adina</label><input id="adina" type="number" min="16" max="67" value="25"></div>
+      <div><label>Generoa</label><select id="generoa"><option>Emakumea</option><option>Gizona</option><option>Ez binarioa</option></select></div>
+      <div><label>Lan-egoera</label><select id="egoera"><option>Landuna</option><option>Langabea</option><option>Inaktiboa</option></select></div>
+      <div><label>Ikasketa maila</label><select id="ikasketak"><option>DBH</option><option>Batxilergoa</option><option>LH</option><option>Unibertsitatea</option></select></div>
+      <div><label>Lanerako prestakuntza</label><select id="prestakuntza"><option>Ez</option><option>Bai</option></select></div>
+      <div><label>Esperientzia</label><select id="esperientzia"><option>Ez</option><option>Bai</option></select></div>
+      <div><label>Mugikortasuna</label><select id="mugikortasuna"><option>Baxua</option><option>Ertaina</option><option>Altua</option></select></div>
+      <div><label>Ordutegi erabilgarritasuna</label><select id="ordutegia"><option>Mugatua</option><option>Partziala</option><option>Osoa</option></select></div>
+      <div><label>Enplegu bilaketa aktiboa</label><select id="bilaketa"><option>Baxua</option><option>Ertaina</option><option>Altua</option></select></div>
+    </div>
+    <div class="btnrow">
+      <button class="green" onclick="gehitu()">Inkestatua gehitu</button>
+      <button class="orange" onclick="adibideDatuak()">Adibide datuak sartu</button>
+      <button class="red" onclick="garbitu()">Garbitu</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. Datuen antolaketa eta adierazleen kalkulua</h2>
+    <div class="grid two">
+      <div>
+        <div class="formula"><b>Langabezia tasa</b> = langabeak / populazio aktiboa × 100</div>
+        <div class="formula"><b>Jarduera tasa</b> = populazio aktiboa / lan-adineko populazioa × 100</div>
+        <div class="formula"><b>Okupazio tasa</b> = okupatuak / lan-adineko populazioa × 100</div>
+        <p class="small">Populazio aktiboa = okupatuak + langabeak. Inaktiboak ez dira populazio aktiboaren barruan sartzen.</p>
+      </div>
+      <div class="grid three">
+        <div class="metric"><span>Langabezia tasa</span><strong id="mLang">0%</strong></div>
+        <div class="metric"><span>Jarduera tasa</span><strong id="mJard">0%</strong></div>
+        <div class="metric"><span>Okupazio tasa</span><strong id="mOkup">0%</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Inkestaren emaitzak</h2>
+    <div class="tablewrap">
+      <table id="taula">
+        <thead>
+          <tr>
+            <th>Kodea</th><th>Adina</th><th>Generoa</th><th>Lan-egoera</th><th>Ikasketak</th><th>Prestakuntza</th><th>Esperientzia</th><th>Mugikortasuna</th><th>Ordutegia</th><th>Bilaketa</th><th>Koef.</th><th>Maila</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>5. Grafikoa: lan-egoera generoaren arabera</h2>
+      <canvas id="chartGenero"></canvas>
+    </div>
+    <div class="card">
+      <h2>5. Grafikoa: lan-egoera adin-taldearen arabera</h2>
+      <canvas id="chartAdinaEgoera"></canvas>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>6. Enplegagarritasun-koefizientearen kalkulua</h2>
+      <p class="small">
+        Koefizientea 0-10 eskalan kalkulatzen da. Ez da nota bat: lan-merkatuan sartzeko aukera baldintzatzen duten faktoreen adierazle sintetikoa da.
+      </p>
+      <div class="formula"><b>KE</b> = 0,05·Adina + 0,20·Ikasketak + 0,25·Prestakuntza + 0,15·Esperientzia + 0,15·Mugikortasuna + 0,10·Ordutegia + 0,10·Bilaketa aktiboa</div>
+      <p class="small">
+        Mailak: <b class="low">0-4,99 = enplegagarritasun baxua</b>, <b class="mid">5-7,49 = enplegagarritasun ertaina</b>, <b class="ok">7,5-10 = enplegagarritasun handia</b>.
+      </p>
+      <canvas id="chartFactors"></canvas>
+    </div>
+    <div class="card">
+      <h2>7. Koefizientea adina + generoa arabera</h2>
+      <p class="small">Grafiko honek batez besteko enplegagarritasun-koefizientea erakusten du adin-taldearen eta generoaren arabera. 5etik beherako taldeak arrisku handiko talde gisa markatzen dira.</p>
+      <canvas id="chartKoefAdinaGeneroa"></canvas>
+      <div id="arriskuTaldeak" class="notice" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>5-7. Profilak atera eta laneratzeko neurriak proposatu</h2>
+    <p class="small">Simulazioak langabezian dauden pertsona zaurgarrienak identifikatzen ditu eta faktore nagusien arabera neurri egokituak proposatzen ditu.</p>
+    <div id="profilak"></div>
+  </section>
+
+  <section class="card">
+    <h2>8. Arrisku-taldeen banaketa</h2>
+    <p class="small">
+      Atal honetan enplegagarritasun-koefizientetik ateratako arrisku-mailak aztertzen dira.
+      Helburua ez da pertsonak etiketatzea, baizik eta talde bakoitzak zer laguntza edo neurri behar dituen identifikatzea.
+    </p>
+    <div class="grid two">
+      <div class="card" style="box-shadow:none;margin-bottom:0">
+        <h2>Arrisku-maila generoaren arabera</h2>
+        <canvas id="chartRiskGenero"></canvas>
+      </div>
+      <div class="card" style="box-shadow:none;margin-bottom:0">
+        <h2>Arrisku-maila adin-taldearen arabera</h2>
+        <canvas id="chartRiskAdina"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>9. Arrisku-taldeak: adina + generoa</h2>
+      <canvas id="chartRiskCross"></canvas>
+    </div>
+    <div class="card">
+      <h2>10. Koefizientearen banaketa</h2>
+      <canvas id="chartCoefDistribution"></canvas>
+      <div id="ondorioArriskua" class="notice" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+
+<footer>Hurbileko lan merkatua · Ekonomia 1. Batxilergoa · Inkesta birtualaren simulazioa</footer>
+
+<script>
+let data = [];
+let charts = {};
+
+const sampleData = [
+  {
+    "izena": "Pertsona 1",
+    "adina": 19,
+    "adinTartea": "16-24",
+    "generoa": "Gizona",
+    "egoera": "Langabea",
+    "ikasketak": "DBH",
+    "prestakuntza": "Ez",
+    "esperientzia": "Ez",
+    "mugikortasuna": "Baxua",
+    "ordutegia": "Partziala",
+    "bilaketa": "Baxua",
+    "baremoak": {
+      "adina": 4,
+      "ikasketak": 4,
+      "prestakuntza": 0,
+      "esperientzia": 0,
+      "mugikortasuna": 3,
+      "ordutegia": 5,
+      "bilaketa": 3
+    },
+    "koefExcel": 2.25,
+    "mailaExcel": "Enplegagarritasun baxua"
+  },
+  {
+    "izena": "Pertsona 2",
+    "adina": 22,
+    "adinTartea": "16-24",
+    "generoa": "Emakumea",
+    "egoera": "Langabea",
+    "ikasketak": "Batxilergoa",
+    "prestakuntza": "Bai",
+    "esperientzia": "Ez",
+    "mugikortasuna": "Ertaina",
+    "ordutegia": "Osoa",
+    "bilaketa": "Altua",
+    "baremoak": {
+      "adina": 4,
+      "ikasketak": 6,
+      "prestakuntza": 7,
+      "esperientzia": 0,
+      "mugikortasuna": 5,
+      "ordutegia": 10,
+      "bilaketa": 7
+    },
+    "koefExcel": 5.6,
+    "mailaExcel": "Enplegagarritasun ertaina"
+  },
+  {
+    "izena": "Pertsona 3",
+    "adina": 24,
+    "adinTartea": "16-24",
+    "generoa": "Gizona",
+    "egoera": "Landuna",
+    "ikasketak": "LH",
+    "prestakuntza": "Bai",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Altua",
+    "ordutegia": "Osoa",
+    "bilaketa": "Altua",
+    "baremoak": {
+      "adina": 4,
+      "ikasketak": 8,
+      "prestakuntza": 7,
+      "esperientzia": 7,
+      "mugikortasuna": 10,
+      "ordutegia": 10,
+      "bilaketa": 7
+    },
+    "koefExcel": 7.8,
+    "mailaExcel": "Enplegagarritasun handia"
+  },
+  {
+    "izena": "Pertsona 4",
+    "adina": 27,
+    "adinTartea": "25-34",
+    "generoa": "Emakumea",
+    "egoera": "Landuna",
+    "ikasketak": "Unibertsitatea",
+    "prestakuntza": "Bai",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Altua",
+    "ordutegia": "Osoa",
+    "bilaketa": "Altua",
+    "baremoak": {
+      "adina": 7,
+      "ikasketak": 10,
+      "prestakuntza": 7,
+      "esperientzia": 7,
+      "mugikortasuna": 10,
+      "ordutegia": 10,
+      "bilaketa": 7
+    },
+    "koefExcel": 8.35,
+    "mailaExcel": "Enplegagarritasun handia"
+  },
+  {
+    "izena": "Pertsona 5",
+    "adina": 30,
+    "adinTartea": "25-34",
+    "generoa": "Gizona",
+    "egoera": "Landuna",
+    "ikasketak": "LH",
+    "prestakuntza": "Bai",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Ertaina",
+    "ordutegia": "Osoa",
+    "bilaketa": "Altua",
+    "baremoak": {
+      "adina": 7,
+      "ikasketak": 8,
+      "prestakuntza": 7,
+      "esperientzia": 7,
+      "mugikortasuna": 5,
+      "ordutegia": 10,
+      "bilaketa": 7
+    },
+    "koefExcel": 7.2,
+    "mailaExcel": "Enplegagarritasun ertaina"
+  },
+  {
+    "izena": "Pertsona 6",
+    "adina": 33,
+    "adinTartea": "25-34",
+    "generoa": "Emakumea",
+    "egoera": "Langabea",
+    "ikasketak": "DBH",
+    "prestakuntza": "Ez",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Baxua",
+    "ordutegia": "Partziala",
+    "bilaketa": "Ertaina",
+    "baremoak": {
+      "adina": 7,
+      "ikasketak": 4,
+      "prestakuntza": 0,
+      "esperientzia": 7,
+      "mugikortasuna": 3,
+      "ordutegia": 5,
+      "bilaketa": 5
+    },
+    "koefExcel": 3.65,
+    "mailaExcel": "Enplegagarritasun baxua"
+  },
+  {
+    "izena": "Pertsona 7",
+    "adina": 36,
+    "adinTartea": "35-44",
+    "generoa": "Gizona",
+    "egoera": "Landuna",
+    "ikasketak": "Batxilergoa",
+    "prestakuntza": "Ez",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Ertaina",
+    "ordutegia": "Osoa",
+    "bilaketa": "Ertaina",
+    "baremoak": {
+      "adina": 8,
+      "ikasketak": 6,
+      "prestakuntza": 0,
+      "esperientzia": 7,
+      "mugikortasuna": 5,
+      "ordutegia": 10,
+      "bilaketa": 5
+    },
+    "koefExcel": 4.9,
+    "mailaExcel": "Enplegagarritasun baxua"
+  },
+  {
+    "izena": "Pertsona 8",
+    "adina": 39,
+    "adinTartea": "35-44",
+    "generoa": "Emakumea",
+    "egoera": "Landuna",
+    "ikasketak": "LH",
+    "prestakuntza": "Bai",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Altua",
+    "ordutegia": "Osoa",
+    "bilaketa": "Altua",
+    "baremoak": {
+      "adina": 8,
+      "ikasketak": 8,
+      "prestakuntza": 7,
+      "esperientzia": 7,
+      "mugikortasuna": 10,
+      "ordutegia": 10,
+      "bilaketa": 7
+    },
+    "koefExcel": 8.0,
+    "mailaExcel": "Enplegagarritasun handia"
+  },
+  {
+    "izena": "Pertsona 9",
+    "adina": 41,
+    "adinTartea": "35-44",
+    "generoa": "Gizona",
+    "egoera": "Langabea",
+    "ikasketak": "DBH",
+    "prestakuntza": "Ez",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Baxua",
+    "ordutegia": "Mugatua",
+    "bilaketa": "Baxua",
+    "baremoak": {
+      "adina": 8,
+      "ikasketak": 4,
+      "prestakuntza": 0,
+      "esperientzia": 7,
+      "mugikortasuna": 3,
+      "ordutegia": 0,
+      "bilaketa": 3
+    },
+    "koefExcel": 3.0,
+    "mailaExcel": "Enplegagarritasun baxua"
+  },
+  {
+    "izena": "Pertsona 10",
+    "adina": 44,
+    "adinTartea": "35-44",
+    "generoa": "Emakumea",
+    "egoera": "Landuna",
+    "ikasketak": "Unibertsitatea",
+    "prestakuntza": "Bai",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Ertaina",
+    "ordutegia": "Osoa",
+    "bilaketa": "Ertaina",
+    "baremoak": {
+      "adina": 8,
+      "ikasketak": 10,
+      "prestakuntza": 7,
+      "esperientzia": 7,
+      "mugikortasuna": 5,
+      "ordutegia": 10,
+      "bilaketa": 5
+    },
+    "koefExcel": 7.45,
+    "mailaExcel": "Enplegagarritasun ertaina"
+  },
+  {
+    "izena": "Pertsona 11",
+    "adina": 47,
+    "adinTartea": "45-54",
+    "generoa": "Gizona",
+    "egoera": "Landuna",
+    "ikasketak": "LH",
+    "prestakuntza": "Bai",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Ertaina",
+    "ordutegia": "Osoa",
+    "bilaketa": "Ertaina",
+    "baremoak": {
+      "adina": 6,
+      "ikasketak": 8,
+      "prestakuntza": 7,
+      "esperientzia": 7,
+      "mugikortasuna": 5,
+      "ordutegia": 10,
+      "bilaketa": 5
+    },
+    "koefExcel": 6.95,
+    "mailaExcel": "Enplegagarritasun ertaina"
+  },
+  {
+    "izena": "Pertsona 12",
+    "adina": 49,
+    "adinTartea": "45-54",
+    "generoa": "Emakumea",
+    "egoera": "Langabea",
+    "ikasketak": "DBH",
+    "prestakuntza": "Ez",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Baxua",
+    "ordutegia": "Partziala",
+    "bilaketa": "Ertaina",
+    "baremoak": {
+      "adina": 6,
+      "ikasketak": 4,
+      "prestakuntza": 0,
+      "esperientzia": 7,
+      "mugikortasuna": 3,
+      "ordutegia": 5,
+      "bilaketa": 5
+    },
+    "koefExcel": 3.6,
+    "mailaExcel": "Enplegagarritasun baxua"
+  },
+  {
+    "izena": "Pertsona 13",
+    "adina": 51,
+    "adinTartea": "45-54",
+    "generoa": "Gizona",
+    "egoera": "Langabea",
+    "ikasketak": "Batxilergoa",
+    "prestakuntza": "Ez",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Ertaina",
+    "ordutegia": "Partziala",
+    "bilaketa": "Baxua",
+    "baremoak": {
+      "adina": 6,
+      "ikasketak": 6,
+      "prestakuntza": 0,
+      "esperientzia": 7,
+      "mugikortasuna": 5,
+      "ordutegia": 5,
+      "bilaketa": 3
+    },
+    "koefExcel": 4.1,
+    "mailaExcel": "Enplegagarritasun baxua"
+  },
+  {
+    "izena": "Pertsona 14",
+    "adina": 54,
+    "adinTartea": "45-54",
+    "generoa": "Emakumea",
+    "egoera": "Landuna",
+    "ikasketak": "LH",
+    "prestakuntza": "Bai",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Altua",
+    "ordutegia": "Osoa",
+    "bilaketa": "Altua",
+    "baremoak": {
+      "adina": 6,
+      "ikasketak": 8,
+      "prestakuntza": 7,
+      "esperientzia": 7,
+      "mugikortasuna": 10,
+      "ordutegia": 10,
+      "bilaketa": 7
+    },
+    "koefExcel": 7.9,
+    "mailaExcel": "Enplegagarritasun handia"
+  },
+  {
+    "izena": "Pertsona 15",
+    "adina": 56,
+    "adinTartea": "55+",
+    "generoa": "Gizona",
+    "egoera": "Langabea",
+    "ikasketak": "DBH",
+    "prestakuntza": "Ez",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Baxua",
+    "ordutegia": "Mugatua",
+    "bilaketa": "Baxua",
+    "baremoak": {
+      "adina": 3,
+      "ikasketak": 4,
+      "prestakuntza": 0,
+      "esperientzia": 7,
+      "mugikortasuna": 3,
+      "ordutegia": 0,
+      "bilaketa": 3
+    },
+    "koefExcel": 2.75,
+    "mailaExcel": "Enplegagarritasun baxua"
+  },
+  {
+    "izena": "Pertsona 16",
+    "adina": 58,
+    "adinTartea": "55+",
+    "generoa": "Emakumea",
+    "egoera": "Langabea",
+    "ikasketak": "DBH",
+    "prestakuntza": "Ez",
+    "esperientzia": "Ez",
+    "mugikortasuna": "Baxua",
+    "ordutegia": "Mugatua",
+    "bilaketa": "Baxua",
+    "baremoak": {
+      "adina": 3,
+      "ikasketak": 4,
+      "prestakuntza": 0,
+      "esperientzia": 0,
+      "mugikortasuna": 3,
+      "ordutegia": 0,
+      "bilaketa": 3
+    },
+    "koefExcel": 1.7,
+    "mailaExcel": "Enplegagarritasun baxua"
+  },
+  {
+    "izena": "Pertsona 17",
+    "adina": 60,
+    "adinTartea": "55+",
+    "generoa": "Gizona",
+    "egoera": "Langabea",
+    "ikasketak": "LH",
+    "prestakuntza": "Bai",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Ertaina",
+    "ordutegia": "Partziala",
+    "bilaketa": "Ertaina",
+    "baremoak": {
+      "adina": 3,
+      "ikasketak": 8,
+      "prestakuntza": 7,
+      "esperientzia": 7,
+      "mugikortasuna": 5,
+      "ordutegia": 5,
+      "bilaketa": 5
+    },
+    "koefExcel": 6.3,
+    "mailaExcel": "Enplegagarritasun ertaina"
+  },
+  {
+    "izena": "Pertsona 18",
+    "adina": 29,
+    "adinTartea": "25-34",
+    "generoa": "Ez binarioa",
+    "egoera": "Landuna",
+    "ikasketak": "Unibertsitatea",
+    "prestakuntza": "Bai",
+    "esperientzia": "Ez",
+    "mugikortasuna": "Altua",
+    "ordutegia": "Osoa",
+    "bilaketa": "Altua",
+    "baremoak": {
+      "adina": 7,
+      "ikasketak": 10,
+      "prestakuntza": 7,
+      "esperientzia": 0,
+      "mugikortasuna": 10,
+      "ordutegia": 10,
+      "bilaketa": 7
+    },
+    "koefExcel": 7.3,
+    "mailaExcel": "Enplegagarritasun ertaina"
+  },
+  {
+    "izena": "Pertsona 19",
+    "adina": 32,
+    "adinTartea": "25-34",
+    "generoa": "Emakumea",
+    "egoera": "Langabea",
+    "ikasketak": "Batxilergoa",
+    "prestakuntza": "Bai",
+    "esperientzia": "Ez",
+    "mugikortasuna": "Ertaina",
+    "ordutegia": "Partziala",
+    "bilaketa": "Altua",
+    "baremoak": {
+      "adina": 7,
+      "ikasketak": 6,
+      "prestakuntza": 7,
+      "esperientzia": 0,
+      "mugikortasuna": 5,
+      "ordutegia": 5,
+      "bilaketa": 7
+    },
+    "koefExcel": 5.25,
+    "mailaExcel": "Enplegagarritasun ertaina"
+  },
+  {
+    "izena": "Pertsona 20",
+    "adina": 38,
+    "adinTartea": "35-44",
+    "generoa": "Gizona",
+    "egoera": "Landuna",
+    "ikasketak": "LH",
+    "prestakuntza": "Bai",
+    "esperientzia": "Bai",
+    "mugikortasuna": "Altua",
+    "ordutegia": "Osoa",
+    "bilaketa": "Altua",
+    "baremoak": {
+      "adina": 8,
+      "ikasketak": 8,
+      "prestakuntza": 7,
+      "esperientzia": 7,
+      "mugikortasuna": 10,
+      "ordutegia": 10,
+      "bilaketa": 7
+    },
+    "koefExcel": 8.0,
+    "mailaExcel": "Enplegagarritasun handia"
+  }
+];
+
+function balioa(map, key){ return map[key] ?? 0; }
+
+function barematuAdina(a){
+  if(a>=16 && a<=24) return 4;
+  if(a>=25 && a<=34) return 7;
+  if(a>=35 && a<=44) return 8;
+  if(a>=45 && a<=54) return 6;
+  if(a>=55) return 3;
+  return 0;
+}
+
+function baremoak(row){
+  if(row.baremoak){ return row.baremoak; }
+  return {
+    adina: barematuAdina(row.adina),
+    ikasketak: balioa({"Ikasketarik gabe":0,"DBH gabe":2,"DBH":4,"Batxilergoa":6,"LH":8,"Unibertsitatea":10}, row.ikasketak),
+    prestakuntza: balioa({"Ez":0,"Oinarrizkoa":3,"Ertaina":5,"Bai":7,"Espezifikoa":7,"Osoa":10}, row.prestakuntza),
+    esperientzia: balioa({"Ez":0,"Gutxi":3,"Ertaina":5,"Bai":7,"Handia":7,"Oso handia":10}, row.esperientzia),
+    mugikortasuna: balioa({"Ez":0,"Baxua":3,"Ertaina":5,"Ingurua":5,"Eskualdea":7,"Altua":10,"Osoa":10}, row.mugikortasuna),
+    ordutegia: balioa({"Mugatua":0,"Muga handiak":3,"Partziala":5,"Malgua":7,"Osoa":10,"Oso malgua":10}, row.ordutegia),
+    bilaketa: balioa({"Ez":0,"Noizean":3,"Baxua":3,"Arrunta":5,"Ertaina":5,"Aktiboa":7,"Altua":7,"Oso aktiboa":10}, row.bilaketa)
+  };
+}
+
+function koef(row){
+  if(row.koefExcel !== undefined && row.koefExcel !== null){ return Number(row.koefExcel); }
+  const b = baremoak(row);
+  return Math.round((b.adina*.05 + b.ikasketak*.20 + b.prestakuntza*.25 + b.esperientzia*.15 + b.mugikortasuna*.15 + b.ordutegia*.10 + b.bilaketa*.10)*100)/100;
+}
+
+function maila(k){
+  if(k>=7.5) return "Enplegagarritasun handia";
+  if(k>=5) return "Enplegagarritasun ertaina";
+  return "Enplegagarritasun baxua";
+}
+
+function pct(n,d){ return d ? (n/d*100).toFixed(1)+"%" : "0%"; }
+
+function adinTaldea(a){
+  if(a>=16 && a<=24) return "16-24";
+  if(a>=25 && a<=34) return "25-34";
+  if(a>=35 && a<=44) return "35-44";
+  if(a>=45 && a<=54) return "45-54";
+  return "55+";
+}
+
+function gehitu(){
+  const row = {
+    izena:document.getElementById("izena").value || "PX",
+    adina:+document.getElementById("adina").value,
+    generoa:document.getElementById("generoa").value,
+    egoera:document.getElementById("egoera").value,
+    ikasketak:document.getElementById("ikasketak").value,
+    prestakuntza:document.getElementById("prestakuntza").value,
+    esperientzia:document.getElementById("esperientzia").value,
+    mugikortasuna:document.getElementById("mugikortasuna").value,
+    ordutegia:document.getElementById("ordutegia").value,
+    bilaketa:document.getElementById("bilaketa").value
+  };
+  data.push(row);
+  document.getElementById("izena").value = "P" + String(data.length+1).padStart(2,"0");
+  render();
+}
+
+function adibideDatuak(){
+  data = JSON.parse(JSON.stringify(sampleData));
+  render();
+}
+
+function garbitu(){
+  data = [];
+  document.querySelector("#taula tbody").innerHTML = "";
+  document.getElementById("mLang").textContent = "0%";
+  document.getElementById("mJard").textContent = "0%";
+  document.getElementById("mOkup").textContent = "0%";
+  document.getElementById("profilak").innerHTML = "<p class='small'>Ez dago daturik. Sartu inkestatuak edo erabili adibide datuak.</p>";
+  const arriskuDiv = document.getElementById("arriskuTaldeak");
+  if(arriskuDiv){ arriskuDiv.innerHTML = "<b>Arrisku-taldeak:</b> oraindik ez dago daturik aztertzeko."; }
+  const ond = document.getElementById("ondorioArriskua");
+  if(ond){ ond.innerHTML = "<b>Ondorioa:</b> oraindik ez dago daturik."; }
+  Object.values(charts).forEach(c => c.destroy());
+  charts = {};
+}
+
+function render(){
+  const tbody = document.querySelector("#taula tbody");
+  tbody.innerHTML = "";
+  data.forEach(r=>{
+    const k = koef(r);
+    const m = maila(k);
+    const cls = k<5 ? "low" : k<7.5 ? "mid" : "ok";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${r.izena}</td><td>${r.adina}</td><td>${r.generoa}</td><td>${r.egoera}</td><td>${r.ikasketak}</td><td>${r.prestakuntza}</td><td>${r.esperientzia}</td><td>${r.mugikortasuna}</td><td>${r.ordutegia}</td><td>${r.bilaketa}</td><td><b>${k}</b></td><td class="${cls}">${m}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const aktiboak = data.filter(r=>((r.egoera==="Okupatua" || r.egoera==="Landuna") || r.egoera==="Landuna" || r.egoera==="Langabea")).length;
+  const langabeak = data.filter(r=>r.egoera==="Langabea").length;
+  const okupatuak = data.filter(r=>(r.egoera==="Okupatua" || r.egoera==="Landuna")).length;
+  document.getElementById("mLang").textContent = pct(langabeak, aktiboak);
+  document.getElementById("mJard").textContent = pct(aktiboak, data.length);
+  document.getElementById("mOkup").textContent = pct(okupatuak, data.length);
+
+  drawCharts();
+  drawProfiles();
+}
+
+function chart(id,type,labels,datasets,options={}){
+  if(charts[id]) charts[id].destroy();
+  charts[id] = new Chart(document.getElementById(id), {
+    type,
+    data:{labels,datasets},
+    options:{responsive:true, maintainAspectRatio:false, ...options}
+  });
+}
+
+function drawCharts(){
+  const generoak = ["Emakumea","Gizona","Ez binarioa"];
+  const egoerak = ["Landuna","Langabea","Inaktiboa"];
+  chart("chartGenero","bar",generoak,egoerak.map(e=>({
+    label:e,
+    data:generoak.map(g=>data.filter(r=>r.generoa===g && r.egoera===e).length)
+  })),{scales:{y:{beginAtZero:true,ticks:{precision:0}}}});
+
+  const taldeak = ["16-24","25-34","35-44","45-54","55+"];
+  chart("chartAdinaEgoera","bar",taldeak,egoerak.map(e=>({
+    label:e,
+    data:taldeak.map(t=>data.filter(r=>adinTaldea(r.adina)===t && r.egoera===e).length)
+  })),{scales:{y:{beginAtZero:true,ticks:{precision:0}}}});
+
+  chart("chartFactors","doughnut",
+    ["Adina","Ikasketak","Prestakuntza","Esperientzia","Mugikortasuna","Ordutegia","Bilaketa aktiboa"],
+    [{label:"Pisua (%)", data:[5,20,25,15,15,10,10]}]
+  );
+
+  const labelsCross = [];
+  const valuesCross = [];
+  const riskLabels = [];
+  taldeak.forEach(t=>{
+    generoak.forEach(g=>{
+      const rows = data.filter(r=>adinTaldea(r.adina)===t && r.generoa===g);
+      const avg = rows.length ? +(rows.reduce((a,b)=>a+koef(b),0)/rows.length).toFixed(1) : null;
+      labelsCross.push(t + " · " + g);
+      valuesCross.push(avg);
+      if(rows.length && avg < 5){
+        riskLabels.push(t + " · " + g + " (" + avg + ")");
+      }
+    });
+  });
+  chart("chartKoefAdinaGeneroa","bar",labelsCross,[{
+    label:"Batez besteko enplegagarritasun-koefizientea",
+    data:valuesCross
+  }],{
+    scales:{y:{beginAtZero:true,max:10}},
+    plugins:{legend:{display:true}}
+  });
+  const arriskuDiv = document.getElementById("arriskuTaldeak");
+  if(arriskuDiv){
+    arriskuDiv.innerHTML = riskLabels.length
+      ? "<b>Arrisku handiko taldeak:</b> " + riskLabels.join(", ") + ". Talde horietan prestakuntza, esperientzia, mugikortasuna edo bilaketa aktiboa indartzea komeni da."
+      : "<b>Arrisku handiko talde argirik ez:</b> une honetan ez dago 5etik beherako batezbestekoa duen adin+genero talderik.";
+  }
+
+  const riskLevels = ["Enplegagarritasun baxua","Enplegagarritasun ertaina","Enplegagarritasun handia"];
+
+  function riskOf(row){
+    return maila(koef(row));
+  }
+
+  chart("chartRiskGenero","bar",generoak,riskLevels.map(level=>({
+    label:level,
+    data:generoak.map(g=>data.filter(r=>r.generoa===g && riskOf(r)===level).length)
+  })),{scales:{y:{beginAtZero:true,ticks:{precision:0}}}});
+
+  chart("chartRiskAdina","bar",taldeak,riskLevels.map(level=>({
+    label:level,
+    data:taldeak.map(t=>data.filter(r=>adinTaldea(r.adina)===t && riskOf(r)===level).length)
+  })),{scales:{y:{beginAtZero:true,ticks:{precision:0}}}});
+
+  const crossLabels = [];
+  const riskHigh = [];
+  const riskMid = [];
+  const riskGood = [];
+  taldeak.forEach(t=>{
+    generoak.forEach(g=>{
+      const subset = data.filter(r=>adinTaldea(r.adina)===t && r.generoa===g);
+      crossLabels.push(t + " · " + g);
+      riskHigh.push(subset.filter(r=>riskOf(r)==="Enplegagarritasun baxua").length);
+      riskMid.push(subset.filter(r=>riskOf(r)==="Enplegagarritasun ertaina").length);
+      riskGood.push(subset.filter(r=>riskOf(r)==="Enplegagarritasun handia").length);
+    });
+  });
+  chart("chartRiskCross","bar",crossLabels,[
+    {label:"Arrisku handia",data:riskHigh},
+    {label:"Arrisku ertaina",data:riskMid},
+    {label:"Egoera hobea",data:riskGood}
+  ],{scales:{y:{beginAtZero:true,ticks:{precision:0}}}});
+
+  const coefRanges = ["0-4,99","5-7,49","7,5-10"];
+  const coefCounts = [
+    data.filter(r=>koef(r)<5).length,
+    data.filter(r=>koef(r)>=5 && koef(r)<7.5).length,
+    data.filter(r=>koef(r)>=7.5).length
+  ];
+  chart("chartCoefDistribution","bar",coefRanges,[{
+    label:"Pertsona kopurua",
+    data:coefCounts
+  }],{scales:{y:{beginAtZero:true,ticks:{precision:0}}}});
+
+  const total = data.length;
+  const high = coefCounts[0];
+  const mid = coefCounts[1];
+  const ond = document.getElementById("ondorioArriskua");
+  if(ond){
+    if(total===0){
+      ond.innerHTML = "<b>Ondorioa:</b> oraindik ez dago daturik.";
+    }else{
+      ond.innerHTML = "<b>Ondorioa:</b> " + total + " inkestatutik " + high + " enplegagarritasun baxuko taldean daude eta " + mid + " enplegagarritasun ertaineko taldean. Lehentasuna koefiziente baxuena duten taldeetan esku-hartzea da.";
+    }
+  }
+}
+
+function drawProfiles(){
+  const div = document.getElementById("profilak");
+  const rows = data.filter(r=>r.egoera==="Langabea").sort((a,b)=>koef(a)-koef(b));
+  if(data.length===0){
+    div.innerHTML = "<p class='small'>Ez dago daturik. Sartu inkestatuak edo erabili adibide datuak.</p>";
+    return;
+  }
+  if(rows.length===0){
+    div.innerHTML = "<p class='small'>Ez dago langabezian dagoen pertsonarik datu hauetan.</p>";
+    return;
+  }
+  div.innerHTML = "";
+  rows.forEach(r=>{
+    const arazoak = [];
+    const neurriak = [];
+    if(r.prestakuntza==="Ez" || r.prestakuntza==="Baxua"){arazoak.push("prestakuntza baxua"); neurriak.push("prestakuntza-programa espezifikoa");}
+    if(r.esperientzia==="Ez"){arazoak.push("esperientzia falta"); neurriak.push("praktikak edo lehen lan-esperientzia");}
+    if(r.mugikortasuna==="Baxua"){arazoak.push("mugikortasun mugatua"); neurriak.push("hurbileko lan-eskaintzak edo garraio-laguntzak");}
+    if(r.ordutegia==="Mugatua" || r.ordutegia==="Baxua"){arazoak.push("ordutegi erabilgarritasun txikia"); neurriak.push("ordutegi malguak dituzten aukerak");}
+    if(r.bilaketa==="Ez" || r.bilaketa==="Baxua"){arazoak.push("bilaketa aktiborik ez"); neurriak.push("orientazio plana eta enplegu-bilaketa aktiboa");}
+    if(arazoak.length===0){arazoak.push("lan-eskaintza egoki falta"); neurriak.push("sektorearen araberako orientazioa eta kontaktu-sarea indartzea");}
+    const k = koef(r);
+    const cls = k<5 ? "low" : k<7.5 ? "mid" : "ok";
+    div.innerHTML += `<div class="profile">
+      <b>${r.izena}</b> · ${r.adina} urte · ${r.generoa} · koefizientea: <b>${k}</b> <span class="${cls}">(${maila(k)})</span><br>
+      <span class="small"><b>Profil nagusia:</b> ${arazoak.join(", ")}.</span><br>
+      <span class="small"><b>Neurri proposatuak:</b> ${neurriak.join(", ")}.</span>
+    </div>`;
+  });
+}
+
+function komentatu(n){
+  const txt = document.getElementById("erantzun"+n).value.toLowerCase();
+  let msg = "";
+  if(n===1){
+    msg = (txt.includes("genero") || txt.includes("emakume") || txt.includes("gizon") || txt.includes("alde"))
+    ? "Ongi: generoaren araberako interpretazioa egiten ari zara. Hobetu daiteke datu zehatzak aipatuz."
+    : "Hobetu: grafikoan generoaren arabera dauden aldeak aipatu behar dira.";
+  }
+  if(n===2){
+    msg = (txt.includes("egitur") || txt.includes("frik") || txt.includes("ziklik"))
+    ? "Ongi: langabezia motak aipatu dituzu. Lotu mota bakoitza inkestan agertzen diren faktoreekin."
+    : "Hobetu: erabili langabezia motak: egiturazkoa, frikzionala edo ziklikoa.";
+  }
+  if(n===3){
+    msg = (txt.includes("prestak") || txt.includes("praktik") || txt.includes("orient") || txt.includes("mugikort") || txt.includes("ordutegi"))
+    ? "Ongi: neurriak faktoreekin lotuta daude. Saiatu profil bakoitzerako neurri zehatzak proposatzen."
+    : "Hobetu: neurriak profilarekin lotu behar dira: prestakuntza, praktikak, orientazioa, mugikortasuna edo ordutegi-malgutasuna.";
+  }
+  document.getElementById("feed"+n).textContent = msg;
+}
+
+garbitu();
+</script>
+</body>
+</html>
